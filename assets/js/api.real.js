@@ -6,7 +6,7 @@
  *      R0013 起全站固定 real 模式，api.mock.js / window.MOCK 已移除，
  *      所有请求走本地真实后端 127.0.0.1:43989/api/sf。
  *   2. 统一约定：
- *      - 网关基址 BASE，所有路径以 /api/v1 开头；
+ *      - 网关基址 BASE，所有路径以 /api/sf 开头；
  *      - 认证：Authorization: Bearer <token>（登录/注册接口除外）；
  *      - 请求体：application/json；文件上传：multipart/form-data；
  *      - 统一响应包装：{ code:number, message:string, data:T, traceId:string }
@@ -25,7 +25,7 @@
 (function (global) {
   'use strict';
 
-  var BASE = (global.RF_CONFIG && global.RF_CONFIG.apiBase) || '/api/v1';
+  var BASE = (global.RF_CONFIG && global.RF_CONFIG.apiBase) || '/api/sf';
   var TOKEN_KEY = 'rf_token';
 
   /* ---------- 基础请求封装 ------------------------------------------------ */

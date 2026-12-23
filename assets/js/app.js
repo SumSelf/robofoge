@@ -25,6 +25,7 @@
     RF.base = m ? m[1] : '';
   })();
 
+  var EMPTY_DATASET = {};   // R0013：无模拟数据源，任何历史 MOCK 读取均为空
   RF.mode = 'real';   // R0013：固定真实模式，绝不回退模拟数据
   RF.lang = localStorage.getItem('rf_lang') || 'zh';     // 'zh' | 'en'
   RF.currentUser = { id: '', name: '', nameEn: '', type: '', avatar: '', level: 0, exp: 0 };  // 真实登录前无身份，不伪造用户
@@ -50,36 +51,6 @@
   }
   RF.asset = function (p) { return p && /^assets\//.test(p) ? RF.base + p : p; };
 
-  /* ---------------- Mock 适配器 ---------------- */
-  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function ok(data) { return { code: 0, message: 'ok', data: deepPrefix(data), traceId: 'mock-' + Date.now() }; }
-
-  /** 通用查询：关键字 / 分类 / 排序 / 分页 */
-  function query(list, q) {
-    q = q || {};
-    var arr = list.slice();
-    if (q.cat) arr = arr.filter(function (i) { return i.cat === q.cat || i.catZh === q.cat || i.catEn === q.cat; });
-    if (q.type) arr = arr.filter(function (i) { return i.type === q.type || i.typeEn === q.type; });
-    if (q.status) arr = arr.filter(function (i) { return i.status === q.status || i.statusEn === q.status; });
-    if (q.board) arr = arr.filter(function (i) { return i.board === q.board || i.boardEn === q.board; });
-    if (q.keyword) {
-      var k = String(q.keyword).toLowerCase();
-      arr = arr.filter(function (i) {
-        return JSON.stringify([i.name, i.nameEn, i.title, i.titleEn, i.brand, i.brandEn, i.desc, i.author, i.authorEn])
-          .toLowerCase().indexOf(k) > -1;
-      });
-    }
-    if (q.sort === 'hot') arr.sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
-    if (q.sort === 'price') arr.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
-    if (q.sort === 'sales') arr.sort(function (a, b) { return (b.sales || 0) - (a.sales || 0); });
-    var page = q.page || 1, size = q.pageSize || 10;
-    var slice = arr.slice((page - 1) * size, page * size);
-    return ok({ list: slice, total: arr.length, page: page, pageSize: size, hasMore: page * size < arr.length });
-  }
-  function byId(list, id) {
-    var it = list.filter(function (i) { return String(i.id) === String(id); })[0];
-    return ok({ item: it || list[0], list: list.slice(0, 6) });
-  }
   /* ---------------- API 门面 ---------------- */
   RF.setMode = function () { RF.mode = 'real'; try { localStorage.setItem('rf_mode', 'real'); } catch (e) {} return RF.api; };
   RF.api = (w.RF && w.RF.api) ? w.RF.api : w.REAL_API;   // 真实请求层（request.js）
@@ -461,7 +432,7 @@
           ? 'Received. I am splitting your requirement into modules and matching platform resources.'
           : '已收到，正在为你拆分需求并匹配平台现有资源…');
         box.querySelector('.chat').insertAdjacentHTML('beforeend',
-          '<div class="msg"><img class="av" src="assets/img/ AV 02.webp" alt="ai">' +
+          '<div class="msg"><img class="av" src="' + RF.asset('assets/img/gen/brand/ai_orb.svg') + '" alt="ai">' +
           '<div class="bubble">' + escapeHtml(reply) + '<span class="time">' + now() + '</span></div></div>');
         var c2 = box.querySelector('.chat'); c2.scrollTop = c2.scrollHeight;
       });
@@ -473,7 +444,7 @@
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   RF.escapeHtml = escapeHtml;
 
-  /* ---------------- 加载更多（数据源：MOCK / 真实接口） ---------------- */
+  /* ---------------- 加载更多（数据源：真实接口（空态）） ---------------- */
   var TPL = {
     news: function (i) {
       return '<a class="card" href="pages/news_detail.html?id=' + i.id + '"><div class="thumb"><img src="' + i.coverThumb + '" alt="' + i.title + '" loading="lazy">' +
@@ -855,7 +826,7 @@
   function matchKW(kw) {
     kw = String(kw || '').trim().toLowerCase();
     if (!kw) return null;
-    var M = w.MOCK || {};
+    var M = EMPTY_DATASET || {};
     var out = [];
     // 产品（含模块/组件/配件/五金/打印/外壳/mini机器人）
     (M.products || []).forEach(function (x) {
@@ -980,7 +951,7 @@
   /* ----------------------------------------------------------------
    * 详情页按 URL ?id= 渲染
    * 解决：列表卡片跳转到详情页后，内容仍是写死的默认条目，
-   *       与点击的卡片不符。这里按 id 从 MOCK 取真实条目回填
+   *       与点击的卡片不符。这里按 id 从真实接口回填
    *       hero 标题 / 副标题 / 主图 / 规格表。
    * ---------------------------------------------------------------- */
   var DETAIL_MAP = {
@@ -1008,7 +979,7 @@
     node.textContent = (RF.lang === 'en' && en) ? en : (zh || '');
   }
 
-  // 把 mock 里的站点根相对路径（assets/img/...）补成当前页可用的相对路径，
+  // 把真实接口返回的站点根相对路径（assets/img/...）补成当前页可用的相对路径，
   // 否则 pages/、admin/ 下的详情页会出现破图。
   function fixImg(p) {
     if (!p) return p;
@@ -1045,7 +1016,7 @@
     if (pn !== 'product_category') return;
     var m = location.search.match(/[?&]cat=([^&]+)/);
     var cat = m ? decodeURIComponent(m[1]) : 'commercial';
-    var ds = (w.MOCK && w.MOCK.products) ? w.MOCK.products : [];
+    var ds = (EMPTY_DATASET && EMPTY_DATASET.products) ? EMPTY_DATASET.products : [];
     var list = ds.filter(function (x) { return x.cat === cat; });
     if (!list.length) return;
 
@@ -1089,7 +1060,7 @@
     var page = (location.pathname.split('/').pop() || '').replace('.html', '');
     var cfg = DETAIL_MAP[page];
     if (!cfg) return;
-    var list = (w.MOCK && w.MOCK[cfg.ds]) || [];
+    var list = (EMPTY_DATASET && EMPTY_DATASET[cfg.ds]) || [];
     var it = list.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!it) return;
 
@@ -1131,7 +1102,7 @@
    *        40 个列表页全是"假分页"——用户点第 2 页看到的还是第 1 页。
    *        且静态 HTML 只有 8 条，页码却写死 1~8（期望 64 条），数据与页码对不上。
    * 现在：页码点击 → 用与"加载更多"相同的 API 拉该页数据 → 重渲染列表 →
-   *        同步页码高亮与上下页禁用态。数据量取自 MOCK（products 203 条等）。
+   *        同步页码高亮与上下页禁用态。数据量取自真实接口。
    * ---------------------------------------------------------------- */
   var PAGE_SIZE = 8;
   
