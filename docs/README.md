@@ -314,14 +314,8 @@ mysql -u root -p < docs/schema.sql
 走查 8 项（结果见 `mock_audit.md`）：表存在 / 字段存在 / 字段无遗漏 / 非空不为 NULL /
 类型匹配 / 不超长 / **外键不悬空** / **枚举不越界** / 唯一键不重复 / 主键连续。
 
-开发联调时可直接：
-
-```bash
-mysql -u root -p sumforge < docs/schema.sql
-mysql -u root -p sumforge < docs/mock_seed.sql
-```
-
-即可得到一个装满真实感数据的可运行环境。
+R0013 全站真实化整改后，`docs/mock_seed.sql` 与 `data/mock_data.json` 已删除，禁止再灌入模拟/种子数据。
+真实库按 `docs/schema.sql` 建表（`./data/SUMFORGE.db`），仅录入真实业务数据；无真实数据时页面显示真实空态。
 
 ---
 

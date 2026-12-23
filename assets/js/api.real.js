@@ -3,9 +3,8 @@
  * --------------------------------------------------------------------------
  * 说明：
  *   1. 本文件只做「接口定义 + 请求封装」，不含任何业务数据；
- *      模拟数据请见 api.mock.js，通过 window.API_MODE 切换：
- *        window.API_MODE = 'mock'  → 走 window.MOCK 本地数据（离线演示）
- *        window.API_MODE = 'real'  → 走本文件的 REST 接口（部署联调）
+ *      R0013 起全站固定 real 模式，api.mock.js / window.MOCK 已移除，
+ *      所有请求走本地真实后端 127.0.0.1:43989/api/sf。
  *   2. 统一约定：
  *      - 网关基址 BASE，所有路径以 /api/v1 开头；
  *      - 认证：Authorization: Bearer <token>（登录/注册接口除外）；
