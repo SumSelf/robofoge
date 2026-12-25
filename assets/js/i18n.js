@@ -181,6 +181,7 @@ window.I18N = {
  "频道总览": "Channels",
  "平台全部频道与能力入口": "All channels and capabilities",
  "资讯宣发": "News",
+ "真实行业动态": "Real Industry News",
  "论坛学习": "Forum",
  "产品与交易": "Products",
  "项目协作": "Projects",

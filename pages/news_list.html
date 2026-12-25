@@ -39,8 +39,9 @@
   <div class="grid-corner"></div>
   <div class="hero-in"><h1><span data-i18n="资讯宣发">资讯宣发</span></h1><p><span data-i18n="暂无数据">暂无数据</span></p></div>
 </div>
-<section class="sec"><div class="sec-hd"><h2><span data-i18n="暂无数据">暂无数据</span></h2></div>
-<div class="emptybox"><img class="empty-illu" src="../assets/img/gen/illu/empty.svg" alt="empty" loading="lazy">
+<section class="sec"><div class="sec-hd"><h2><span data-i18n="真实行业动态">真实行业动态</span></h2></div>
+<div id="real-digest-list"></div>
+<div class="emptybox" id="real-digest-empty"><img class="empty-illu" src="../assets/img/gen/illu/empty.svg" alt="empty" loading="lazy">
 <div class="empty-txt"><span data-i18n="暂无真实业务数据">暂无真实业务数据</span></div>
 <div class="empty-sub"><span data-i18n="该页面当前为空，数据将在真实业务接入后显示">该页面当前为空，数据将在真实业务接入后显示</span></div>
 </div></section>
@@ -91,4 +92,31 @@
 <script src="../assets/js/api.real.js?v=202610291638"></script>
 <script src="../assets/js/i18n.js?v=202610291638"></script>
 <script src="../assets/js/app.js?v=202610291638"></script>
+<script src="../assets/js/real_digest.js"></script>
+<script>
+(function(){
+  var box=document.getElementById('real-digest-list');
+  var empty=document.getElementById('real-digest-empty');
+  var d=window.REAL_DIGEST;
+  var items=(d&&d.items)||[];
+  if(!box||!items.length)return;
+  if(empty)empty.style.display='none';
+  var ul=document.createElement('ul');
+  ul.className='real-digest-items';
+  items.forEach(function(it){
+    var li=document.createElement('li');
+    li.className='real-digest-item';
+    var a=document.createElement('a');
+    a.href=it.url||'#';
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.textContent=it.title;
+    var meta=document.createElement('div');
+    meta.className='real-digest-meta';
+    meta.textContent=(it.category||'行业动态')+' · '+(it.source||'真实采集')+' · '+(it.date||'');
+    li.appendChild(a);li.appendChild(meta);ul.appendChild(li);
+  });
+  box.appendChild(ul);
+})();
+</script>
 </body></html>
